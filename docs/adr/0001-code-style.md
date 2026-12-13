@@ -2,7 +2,7 @@
 
 ## Статус
 
-Запропоновано. Посилання на pull request додається після його відкриття.
+Прийнято. Pull request — https://github.com/tosentai/engineering-culture-2026-anpilohov/pull/15.
 
 ## Контекст
 
