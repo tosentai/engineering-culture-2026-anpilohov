@@ -1,5 +1,7 @@
 # Афіша подій
 
+[![CI](https://github.com/tosentai/engineering-culture-2026-anpilohov/actions/workflows/ci.yml/badge.svg)](https://github.com/tosentai/engineering-culture-2026-anpilohov/actions/workflows/ci.yml)
+
 «Афіша подій» — API для організаторів невеликих подій та людей, які хочуть
 переглянути афішу. Організатор може додати подію з назвою, описом і статусом.
 Відвідувач може переглянути всі події або відкрити одну за її ідентифікатором.
