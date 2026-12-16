@@ -30,13 +30,34 @@ curl --fail http://127.0.0.1:8000/health
 {"status":"ok","version":"0.1.1"}
 ```
 
+При запуску з `main` доступні лічильники відповідей і p95:
+
+```bash
+curl --fail http://127.0.0.1:8000/metrics
+python3 tools/healthcheck.py http://127.0.0.1:8000
+```
+
+Healthcheck повертає код `0` на HTTP `200` і ненульовий код у разі помилки.
+[SLI, цілі та error budget](slo.md)
+
 ## Де логи
 
 ```bash
 docker logs --tail 50 afisha-events
 ```
 
-Для `make run` логи видно в терміналі, де запущено сервіс.
+При запуску з `main` сервіс пише JSON-логи у stdout. Щоб зберегти їх у файл:
+
+```bash
+APP_ENV=local make run > service.log 2>&1
+```
+
+Заголовок `X-Request-ID` у відповіді відповідає полю `request_id` у логу.
+В іншому терміналі знайдіть рядок запиту за цим ідентифікатором:
+
+```bash
+grep -F '<request-id>' service.log
+```
 
 ## Як відкотити реліз
 
