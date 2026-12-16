@@ -2,7 +2,7 @@
 
 ## Статус
 
-Прийнято 16.12.2026.
+Прийнято 16.12.2026. [Pull request з ADR](https://github.com/tosentai/engineering-culture-2026-anpilohov/pull/28)
 
 ## Контекст
 
