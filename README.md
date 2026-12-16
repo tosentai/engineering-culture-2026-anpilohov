@@ -24,7 +24,7 @@ docker run --rm --platform linux/amd64 -p 8000:8000 ghcr.io/tosentai/engineering
 ```bash
 git clone https://github.com/tosentai/engineering-culture-2026-anpilohov.git
 cd engineering-culture-2026-anpilohov
-make run
+APP_ENV=local make run
 ```
 
 Під час першого запуску `make` створить `.venv` і встановить залежності.
@@ -67,11 +67,13 @@ make lint
 
 Для локальних налаштувань скопіюйте `.env.example` у `.env`. Порожнє
 значення залишає стандартне налаштування. Файл `.env` ігнорує Git.
+`APP_ENV` є обов’язковою змінною. Для локального запуску з коду можна
+записати `APP_ENV=local` у `.env` або передати її в команді запуску.
 
 | Змінна | Призначення | За замовчуванням |
 | --- | --- | --- |
 | `APP_NAME` | Назва в документації API | `Starter Service` |
-| `APP_ENV` | Назва середовища | `local` |
+| `APP_ENV` | Назва середовища, наприклад `local` або `production` | Обов’язкова |
 | `APP_HOST` | Адреса, на якій сервіс приймає запити | `127.0.0.1` |
 | `APP_PORT` | Порт HTTP | `8000` |
 | `APP_LOG_LEVEL` | Рівень повідомлень Uvicorn | `info` |
