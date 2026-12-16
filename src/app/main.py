@@ -1,23 +1,83 @@
 """HTTP-ендпойнти сервісу."""
 
-from fastapi import FastAPI, HTTPException, Response
+import logging
+from collections.abc import Awaitable, Callable
+from time import perf_counter
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import PlainTextResponse
 
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
+from app.observability import MetricsSnapshot, RequestMetrics, logger
 from app.storage import storage
 from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 app.include_router(summary_router)
 
-print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
+metrics = RequestMetrics()
+
+
+@app.middleware("http")
+async def observe_request(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    request_id = uuid4().hex
+    request.state.request_id = request_id
+    started = perf_counter()
+    fields = {"request_id": request_id, "method": request.method, "path": request.url.path}
+    try:
+        response = await call_next(request)
+    except Exception as error:
+        record_request(fields, 500, started, error=type(error).__name__)
+        raise
+
+    response.headers["X-Request-ID"] = request_id
+    record_request(fields, response.status_code, started)
+    return response
+
+
+def record_request(
+    fields: dict[str, str], status: int, started: float, *, error: str | None = None
+) -> None:
+    duration_ms = (perf_counter() - started) * 1_000
+    metrics.record(status, duration_ms)
+    details: dict[str, str | int | float] = {
+        **fields,
+        "status": status,
+        "duration_ms": round(duration_ms, 3),
+    }
+    if error is not None:
+        details["error"] = error
+    level = logging.INFO
+    if status >= 500:
+        level = logging.ERROR
+    elif status >= 400:
+        level = logging.WARNING
+    logger.log(level, "request", extra={"fields": details})
+
+
+@app.exception_handler(Exception)
+async def internal_server_error(request: Request, _error: Exception) -> Response:
+    return PlainTextResponse(
+        "Internal Server Error",
+        status_code=500,
+        headers={"X-Request-ID": request.state.request_id},
+    )
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     """Проста перевірка живості. Потрібна пайплайну і моніторингу."""
     return {"status": "ok", "version": __version__}
+
+
+@app.get("/metrics")
+async def get_metrics() -> MetricsSnapshot:
+    return metrics.snapshot()
 
 
 @app.get("/items", response_model=list[Item])
@@ -32,9 +92,12 @@ def list_items(status: ItemStatus | None = None, sort: str = "created_at") -> li
 
 
 @app.post("/items", response_model=Item, status_code=201)
-def create_item(payload: ItemCreate) -> Item:
+def create_item(payload: ItemCreate, request: Request) -> Item:
     item = storage.add(payload)
-    print(f"Створено запис {item.id}")
+    logger.info(
+        "item.created",
+        extra={"fields": {"item_id": item.id, "request_id": request.state.request_id}},
+    )
     return item
 
 

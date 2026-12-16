@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
+from app.observability import logger
+
 load_dotenv()
 
 
@@ -43,6 +45,10 @@ class Settings:
                 "Змінна оточення APP_ENV не задана. Сервіс не стартує без неї: "
                 "задайте APP_ENV в оточенні контейнера, наприклад APP_ENV=local."
             )
+        logger.info(
+            "service.start",
+            extra={"fields": {"app": self.app_name, "environment": self.app_env}},
+        )
         yield
 
 
