@@ -9,6 +9,16 @@
 
 ## Запуск
 
+### Запуск з релізу
+
+З Docker можна запустити готовий образ:
+
+```bash
+docker run --rm --platform linux/amd64 -p 8000:8000 ghcr.io/tosentai/engineering-culture-2026-anpilohov:v0.1.0
+```
+
+### Локальний запуск із коду
+
 Потрібні Python 3.12 або новіший, Git і `make`.
 
 ```bash
